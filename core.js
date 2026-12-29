@@ -1,12 +1,15 @@
+const VER='2.0',cfg={vol:.7,size:1,op:.9,fx:1,name:'',a:0};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('zv-cfg')))}catch{}
+const saveCfg=()=>{try{localStorage.setItem('zv-cfg',JSON.stringify(cfg))}catch{}};
 
 const $=s=>document.querySelector(s),cv=$('#c');let g=cv.getContext('2d');const TAU=Math.PI*2;
 const W=2100,GOAL=10,COL=['#ff6b35','#8e5bef'];
 const MAPS=[
- {n:'Ферма',sky:['#63c5ea','#ffe9b0'],hill:'#8bc46a',top:'#5cae3b',dirt:'#9b6238',start:90,fin:1960,
+ {n:'Храм на закате',sky:['#2a0d2e','#ff8a3d'],rim:'#ffb056',top:'#0b0609',dirt:'#160b0f',start:90,fin:1960,
   solid:[[0,480,600,200],[1500,480,600,200]]},
- {n:'Ночь с НЛО',ufo:1,sky:['#101a45','#5a3d7a'],hill:'#33285c',top:'#6f7bd6',dirt:'#2e2a55',start:90,fin:1960,
+ {n:'Ночь с НЛО',ufo:1,sky:['#04081c','#35468a'],rim:'#8fa8ff',top:'#0b0609',dirt:'#160b0f',start:90,fin:1960,
   solid:[[0,480,600,200],[1500,480,600,200]]},
- {n:'Каньон',sky:['#ff9a62','#ffe0a3'],hill:'#c9663f',top:'#e8a04f',dirt:'#8a3f2b',start:90,fin:1960,
+ {n:'Красное ущелье',sky:['#26060d','#e8482a'],rim:'#ff7a4a',top:'#0b0609',dirt:'#160b0f',start:90,fin:1960,
   solid:[[0,480,600,200],[1500,420,600,260]]}];
 const ITEMS={beam:'Балка',long:'Длинная балка',ramp:'Подъём',block:'Блок',boost:'Ускоритель',spring:'Пружина',saw:'Пила',pend:'Маятник',spike:'Шипы',honey:'Мёд',mine:'Мина',coin:'Монета +1'};
 const TRACK=['beam','long','ramp','block'],EXTRA=['spring','boost','saw','pend','spike','honey','mine','coin'],mix=a=>[...a].sort(()=>Math.random()-.5);
@@ -14,8 +17,8 @@ let g2,S,me=0,host=true,peer,conn,view={x:0,y:0,s:1},input=[{},{}],parts=[],ev=[
 
 /* звук */
 function snd(k){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),v=ac.createGain();
- const p={jump:['square',260,620,.15],die:['sawtooth',300,50,.5],coin:['sine',900,1600,.2],spring:['triangle',150,900,.3],boom:['sawtooth',120,30,.6],fin:['triangle',500,1000,.6],put:['sine',300,200,.1],go:['square',440,880,.3]}[k];if(!p)return;
- o.type=p[0];o.frequency.setValueAtTime(p[1],t);o.frequency.exponentialRampToValueAtTime(p[2],t+p[3]);v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+p[3]);o.connect(v).connect(ac.destination);o.start();o.stop(t+p[3])}
+ const p={jump:['square',260,620,.15],die:['sawtooth',300,50,.5],coin:['sine',900,1600,.2],spring:['triangle',150,900,.3],boom:['sawtooth',120,30,.6],fin:['triangle',500,1000,.6],put:['sine',300,200,.1],go:['square',440,880,.3]}[k];if(!p||!cfg.vol)return;
+ o.type=p[0];o.frequency.setValueAtTime(p[1],t);o.frequency.exponentialRampToValueAtTime(p[2],t+p[3]);v.gain.setValueAtTime(.17*cfg.vol,t);v.gain.exponentialRampToValueAtTime(.001,t+p[3]);o.connect(v).connect(ac.destination);o.start();o.stop(t+p[3])}
 addEventListener('pointerdown',()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()});
 function fx(k,x,y){ev.push([k,x|0,y|0])}
 function play([k,x,y]){snd(k);const n=k=='boom'?30:k=='put'?6:14;for(let i=0;i<n;i++)parts.push({x,y,vx:Math.random()*6-3,vy:Math.random()*-5,l:40,c:k=='die'||k=='boom'?'#ff5a3c':k=='coin'||k=='fin'?'#ffd23f':'#fff'})}

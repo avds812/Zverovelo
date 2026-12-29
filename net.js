@@ -1,7 +1,7 @@
 /* Связь через публичные MQTT-серверы: лобби и игра без своего сервера */
 const URLS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'],PRE='zverovelo-v3/';
 const uid=Math.random().toString(36).slice(2,9),lobbies={},nets=[];
-let room=null,screen='menu',seen=0,myA=0;
+let room=null,screen='menu',seen=0,myA=cfg.a;myName=cfg.name;applyCfg();
 const esc=s=>String(s).replace(/[<>&"]/g,'').slice(0,12);
 function panel(h){const m=$('#menu');m.hidden=!h;m.innerHTML=h||'';delete m.dataset.h}
 const pub=(c,t,o)=>c&&c.connected&&c.publish(PRE+t,JSON.stringify(o));
@@ -31,10 +31,17 @@ setInterval(()=>{if(room){if(host){beat();if(room.guest&&Date.now()-seen>9000)dr
 /* экраны */
 function face(el,a){const main=g;g=el.getContext('2d');g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,60,60);animal(a,26,38);g=main}
 const faces=()=>document.querySelectorAll('canvas[data-a]').forEach(c=>{c.width=c.height=120;face(c,+c.dataset.a)});
-function menu(msg){screen='menu';panel(`<h1>Зверовело</h1>${msg?`<p>${msg}</p>`:''}<input id="nm" maxlength="12" placeholder="Твоё имя" value="${esc(myName)}"><div class="row">${ANIMALS.map((z,i)=>`<button data-z="${i}" class="${i==myA?'on':''}"><canvas data-a="${i}"></canvas></button>`).join('')}</div><button id="bot">Играть с ботом</button><button id="lb">Лобби</button><p>Поверни телефон горизонтально</p>`);faces();
- const keep=()=>myName=esc($('#nm').value.trim())||'Игрок';
- document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{myName=$('#nm').value;myA=+b.dataset.z;menu()});
- $('#bot').onclick=()=>{keep();room={bot:1,map:0,code:'bot'};host=true;roomScreen()};$('#lb').onclick=()=>{keep();browse()}}
+function applyCfg(){const s=document.documentElement.style;s.setProperty('--bs',cfg.size);s.setProperty('--op',cfg.op)}
+function show(h,cls){panel(h);$('#menu').className='panel '+(cls||'')}
+function menu(msg){screen='menu';show(`<div class="hero"><canvas id="hero" width="440" height="360"></canvas><div class="row">${ANIMALS.map((z,i)=>`<button data-z="${i}" class="${i==myA?'on':''}">${z[0]}</button>`).join('')}</div></div><div class="col"><h1>Зверовело</h1>${msg?`<p>${msg}</p>`:''}<input id="nm" maxlength="12" placeholder="Твоё имя" value="${esc(myName)}"><button id="bot" class="main">Бой с ботом</button><button id="lb" class="main">Лобби</button><button id="set">Настройки</button></div>`,'home');
+ const keep=()=>{myName=esc($('#nm').value.trim())||'Игрок';cfg.name=myName;cfg.a=myA;saveCfg()};
+ document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{myName=$('#nm').value;myA=cfg.a=+b.dataset.z;saveCfg();menu()});
+ $('#bot').onclick=()=>{keep();room={bot:1,map:0,code:'bot'};host=true;$('#menu').className='panel';roomScreen()};$('#lb').onclick=()=>{keep();$('#menu').className='panel';browse()};$('#set').onclick=()=>{keep();settings()}}
+function settings(){screen='set';const row=(n,k,o)=>`<p>${n}</p><div class="row">${o.map(([v,l])=>`<button data-c="${k}" data-v="${v}" class="${cfg[k]==v?'on':''}">${l}</button>`).join('')}</div>`;
+ show(`<h1>Настройки</h1>${row('Звук','vol',[[0,'Выкл'],[.35,'Тихо'],[.7,'Громко']])}${row('Размер кнопок','size',[[.85,'Мелкие'],[1,'Средние'],[1.15,'Крупные']])}${row('Яркость кнопок','op',[[.55,'Бледные'],[.9,'Яркие']])}${row('Лепестки и эффекты','fx',[[0,'Выкл'],[1,'Вкл']])}<button id="back">Назад</button>`);
+ document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cfg[b.dataset.c]=+b.dataset.v;saveCfg();applyCfg();snd('coin');settings()});$('#back').onclick=()=>menu()}
+function hero(){const c=$('#hero');if(!c||$('#menu').hidden)return;const main=g,T=performance.now()/1000;g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,440,360);g.translate(230,285);g.scale(3.6,3.6);
+ g.fillStyle='#00000066';g.beginPath();g.ellipse(0,17,52,5,0,0,TAU);g.fill();const y=Math.sin(T*3)*.8;drawBike({w:[{x:-28,y},{x:28,y}],a:myA,i:0,n:''});g=main}
 function browse(){screen='list';const l=Object.entries(lobbies).filter(([k,v])=>Date.now()-v.at<5000);
  const h=`<h1>Лобби</h1><p>Серверов на связи: ${online()} из 3</p>${l.map(([k,v])=>`<button data-j="${k}" ${v.full?'disabled':''}>${esc(v.n)}, ${MAPS[v.m%3].n}${v.full?' (занято)':''}</button>`).join('')||'<p>Открытых лобби пока нет</p>'}<p><button id="new" ${online()?'':'disabled'}>Создать лобби</button><button id="back">Назад</button></p>`;
  if($('#menu').dataset.h!==h){panel(h);$('#menu').dataset.h=h;$('#new').onclick=create;$('#back').onclick=()=>menu();document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>join(b.dataset.j))}}
@@ -55,5 +62,5 @@ function loop(now){acc+=Math.min(100,now-last);last=now;
  while(acc>16.66){acc-=16.66;if(!S)continue;
   if(host){botThink();step();ev.forEach(play);if(room&&room.guest){room.ev=(room.ev||[]).concat(ev);if(++tick%3==0){hostSend({s:S,e:room.ev});room.ev=[]}}ev=[]}
   else if(S.ph=='race')S.pl.forEach(p=>p.w.forEach(w=>{if(w.tx!=null){w.x+=(w.tx-w.x)*.25;w.y+=(w.ty-w.y)*.25}}))}
- ui();render();requestAnimationFrame(loop)}
+ ui();render();hero();requestAnimationFrame(loop)}
 connect();menu();requestAnimationFrame(loop);
