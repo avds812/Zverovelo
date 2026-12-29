@@ -16,3 +16,9 @@ button:active,button.on{transform:translateY(3px);box-shadow:0 1px 0 #1d2b3a;bac
 .pick button{width:112px;padding:6px 2px;font-size:13px;margin:4px;vertical-align:top}.pick small{display:block;font-size:11px}
 .pick button:disabled{color:#1d2b3a}.pick button.taken{background:#9aa3ad;filter:grayscale(1);opacity:.65}
 .row{display:flex;gap:8px;justify-content:center;align-items:center}.slot{flex:1;border:3px dashed #1d2b3a;border-radius:14px;padding:8px;min-height:104px;font-size:13px}.panel canvas{position:static;width:60px;height:60px}button:disabled{opacity:.45}.pick canvas{position:static;width:90px;height:54px}small{font-size:11px}
+#pad{align-items:flex-end}#pad .side{display:flex;flex-direction:column;align-items:flex-start;gap:8px}#pad .end{flex-direction:row;align-items:flex-end}
+#pad button{width:58px;height:58px;border-radius:50%;margin:0;background:#10182a88;border:2px solid #ffffff99;box-shadow:none}
+#pad .big{width:100px;height:100px}#pad .jump{background:#2fbf8fbb}#pad .gas{background:#ff7a2fcc}#pad button.on{background:#fff6;transform:scale(.93)}
+#pad svg{width:55%;height:55%;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#top{text-shadow:none}#top:not(:empty){left:50%;transform:translateX(-50%);width:max-content;max-width:96%;background:#10182abb;border-radius:20px;padding:6px 16px;font-size:14px}
+.pick button{background:#fff6df;border-radius:18px}

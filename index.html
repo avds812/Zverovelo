@@ -1,17 +1,19 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Зверовело</title>
-<link rel="stylesheet" href="style.css?3">
+<link rel="stylesheet" href="style.css?4">
 </head><body>
 <canvas id="c"></canvas><div id="top"></div>
 <div class="panel" id="menu"></div>
 <div id="build" hidden></div>
-<div id="pad" hidden><div><button data-k="l">Нос<br>вверх</button><button data-k="r">Нос<br>вниз</button></div><div><button data-k="b">Тормоз</button><button data-k="j">Прыжок</button><button data-k="g">Газ</button></div></div>
-<script src="mqtt.min.js?3"></script>
-<script src="core.js?3"></script>
-<script src="ui.js?3"></script>
-<script src="draw.js?3"></script>
-<script src="bot.js?3"></script>
-<script src="net.js?3"></script>
+<div id="pad" hidden><div class="side"><div class="row"><button data-k="l" aria-label="Нос вверх"><svg viewBox="0 0 24 24"><path d="M7 7a7 7 0 1 1-2 6M7 2v6h6"/></svg></button><button data-k="r" aria-label="Нос вниз"><svg viewBox="0 0 24 24"><path d="M17 7a7 7 0 1 0 2 6M17 2v6h-6"/></svg></button></div><button data-k="j" class="big jump" aria-label="Прыжок"><svg viewBox="0 0 24 24"><path d="M5 14l7-8 7 8M5 20l7-8 7 8"/></svg></button></div><div class="side end"><button data-k="b" aria-label="Тормоз"><svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></svg></button><button data-k="g" class="big gas" aria-label="Газ"><svg viewBox="0 0 24 24"><path d="M5 5l8 7-8 7M13 5l8 7-8 7"/></svg></button></div></div>
+<script src="mqtt.min.js?4"></script>
+<script src="core.js?4"></script>
+<script src="ui.js?4"></script>
+<script src="draw.js?4"></script>
+<script src="bot.js?4"></script>
+<script src="net.js?4"></script>
 </body></html>

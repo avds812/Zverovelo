@@ -7,7 +7,7 @@ const gArr=()=>[ghost.x,ghost.y,ghost.rot,ghost.m];
 function share(){if(!ghost||!S)return;if(host)S.pl[me].gh=gArr();else send({gh:gArr()})}
 function move(e){if(S&&S.ph=='place'&&ghost){ghost.x=Math.round((e.clientX/view.s+view.x)/10)*10;ghost.y=Math.round((e.clientY/view.s+view.y)/10)*10;share()}}
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);move(e)};cv.onpointermove=e=>{if(e.buttons)move(e)};
-function icon(c,t){const main=g;g=c.getContext('2d');g.translate(45,27);g.scale(.32,.32);drawItem({t,x:0,y:t=='pend'?-65:0,rot:0},0);g=main}
+function icon(c,t){const main=g;g=c.getContext('2d');g.translate(45,27);g.scale(.36,.36);drawItem({t,x:0,y:t=='pend'?-65:0,rot:0},0);g=main}
 function ui(){const p=S&&S.pl[me],k=S?[S.ph,S.round,S.pick,S.took,p.sel,p.placed].join():'';
  $('#pad').hidden=!S||(S.ph!='race'&&S.ph!='count');const sec=S?Math.ceil(S.t/60):0;
  $('#top').textContent=S?`Раунд ${S.round}. ${S.pl.map(p=>p.n+': '+p.sc).join('   ')}   ${S.ph=='pick'?'Выбор '+S.pick+' из 2, '+sec+' с':S.ph=='place'?(p.placed?'Ждём друга':'Перетащи предмет и поставь')+', '+sec+' с':S.ph=='count'?'Старт через '+sec:S.ph=='race'?sec+' с':''}`:'';
