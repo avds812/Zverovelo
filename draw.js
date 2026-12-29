@@ -57,12 +57,15 @@ function drawItem(i,t){const z=hazard(i,t),k=i.t;
  g.restore()}
 function render(){const d=devicePixelRatio||1,w=innerWidth,h=innerHeight;if(cv.width!=w*d||cv.height!=h*d){cv.width=w*d;cv.height=h*d}g.setTransform(d,0,0,d,0,0);
  const M=MAPS[S?S.m:0],t=S?S.time:performance.now()/1000;scene(M,t,w,h);
+ if(S){let s,x,y;if(S.ph=='pick'||S.ph=='place'){const z=S.ph=='place'?cam.z:1;s=Math.min(w/W,h/520)*z;x=(z>1?cam.x:W/2)-w/s/2;y=z>1?cam.y-h/s*.45:480-h*.62/s}
+  else{const p=S.pl[me].dead?S.pl.find(q=>!q.dead&&!q.fin)||S.pl[me]:S.pl[me],mx=(p.w[0].x+p.w[1].x)/2,my=(p.w[0].y+p.w[1].y)/2;s=Math.min(h/400,w/640);x=mx-w/s*.34;y=Math.min(my-h/s*.6,660-h/s)}
+  const k=.12;view={s:view.s+(s-view.s)*k,x:view.x+(x-view.x)*k,y:view.y+(y-view.y)*k}}
  if(!S)return;
  g.save();g.scale(view.s,view.s);g.translate(-view.x,-view.y);
  for(const[x,y,W2,H]of M.solid){rr(x,y,W2,H+420,8,grad(y,y+220,M.dirt,'#030203'),0);line(M.rim,3,x+6,y+2,x+W2-6,y+2);for(let u=8;u<W2-6;u+=13)line(INK,2.5,x+u,y+2,x+u+Math.sin(u+t*2)*4,y-7-u*7%9)}
  line('#0a0608',6,M.fin,M.solid[1][1],M.fin,M.solid[1][1]-140);for(let n=0;n<12;n++){g.fillStyle=(n+(n/4|0))%2?'#fff':'#111';g.fillRect(M.fin+(n%4)*14,M.solid[1][1]-140+(n/4|0)*14,14,14)}
  S.it.forEach(i=>drawItem(i,t));
- if(S.ph=='place')S.pl.forEach(p=>{const a=p.i==me?ghost&&gArr():p.gh;if(p.placed||!a||!p.sel)return;const[x,y,rot,m]=a;g.globalAlpha=.6;drawItem({t:p.sel,x,y,rot,m},t);g.globalAlpha=1;g.fillStyle=COL[p.i];g.font='bold 28px system-ui,sans-serif';g.textAlign='center';g.fillText(p.n,x,y-60)});
+ if(S.ph=='place')S.pl.forEach(p=>{const a=p.i==me?ghost&&gArr():p.gh;if(p.placed||!a||!p.sel)return;const[x,y,rot,m]=a;g.globalAlpha=.6;drawItem({t:p.sel,x,y,rot,m},t);g.globalAlpha=1;g.setLineDash([14,10]);g.lineDashOffset=-t*30;g.strokeStyle=COL[p.i];g.lineWidth=5;g.beginPath();g.arc(x,y,p.sel=='long'?135:80,0,TAU);g.stroke();g.setLineDash([]);g.fillStyle=COL[p.i];g.font='bold 22px system-ui,sans-serif';g.textAlign='center';g.fillText(p.n,x,y-60)});
  S.pl.forEach(drawBike);
  if(M.ufo){const x=ufoX(t),y=95+Math.sin(t*2.4)*7,q=g.createLinearGradient(0,y,0,490);q.addColorStop(0,'#a8fff0aa');q.addColorStop(1,'#a8fff000');g.fillStyle=q;g.beginPath();g.moveTo(x-26,y+10);g.lineTo(x+26,y+10);g.lineTo(x+72,490);g.lineTo(x-72,490);g.fill();
   for(let n=0;n<5;n++){const f=(t*.45+n/5)%1,yy=490-f*370,ww=70-f*45;g.strokeStyle=`rgba(200,255,240,${.5*(1-f)})`;g.lineWidth=3;g.beginPath();g.ellipse(x,yy,ww,ww*.2,0,0,Math.PI);g.stroke()}

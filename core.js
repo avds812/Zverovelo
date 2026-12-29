@@ -1,4 +1,4 @@
-const VER='2.0',cfg={vol:.7,size:1,op:.9,fx:1,name:'',a:0};
+const VER='2.1',cfg={vol:.7,size:1,op:.9,fx:1,name:'',a:0};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('zv-cfg')))}catch{}
 const saveCfg=()=>{try{localStorage.setItem('zv-cfg',JSON.stringify(cfg))}catch{}};
 
