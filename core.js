@@ -1,16 +1,16 @@
-const VER='2.1',cfg={vol:.7,size:1,op:.9,fx:1,name:'',a:0};
+const VER='2.2',cfg={vol:.7,size:1,op:.9,fx:1,name:'',a:0};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('zv-cfg')))}catch{}
 const saveCfg=()=>{try{localStorage.setItem('zv-cfg',JSON.stringify(cfg))}catch{}};
 
 const $=s=>document.querySelector(s),cv=$('#c');let g=cv.getContext('2d');const TAU=Math.PI*2;
-const W=2100,GOAL=10,COL=['#ff6b35','#8e5bef'];
+const W=3020,GOAL=10,COL=['#ff6b35','#8e5bef'];
 const MAPS=[
- {n:'Храм на закате',sky:['#2a0d2e','#ff8a3d'],rim:'#ffb056',top:'#0b0609',dirt:'#160b0f',start:90,fin:1960,
-  solid:[[0,480,600,200],[1500,480,600,200]]},
- {n:'Ночь с НЛО',ufo:1,sky:['#04081c','#35468a'],rim:'#8fa8ff',top:'#0b0609',dirt:'#160b0f',start:90,fin:1960,
-  solid:[[0,480,600,200],[1500,480,600,200]]},
- {n:'Красное ущелье',sky:['#26060d','#e8482a'],rim:'#ff7a4a',top:'#0b0609',dirt:'#160b0f',start:90,fin:1960,
-  solid:[[0,480,600,200],[1500,420,600,260]]}];
+ {n:'Храм на закате',sky:['#2a0d2e','#ff8a3d'],rim:'#ffb056',top:'#0b0609',dirt:'#160b0f',start:90,fin:2900,
+  solid:[[0,480,360,200],[2660,480,360,200]]},
+ {n:'Ночь с НЛО',ufo:1,sky:['#04081c','#35468a'],rim:'#8fa8ff',top:'#0b0609',dirt:'#160b0f',start:90,fin:2900,
+  solid:[[0,480,360,200],[2660,480,360,200]]},
+ {n:'Красное ущелье',sky:['#26060d','#e8482a'],rim:'#ff7a4a',top:'#0b0609',dirt:'#160b0f',start:90,fin:2900,
+  solid:[[0,480,360,200],[2660,420,360,260]]}];
 const ITEMS={beam:'Балка',long:'Длинная балка',ramp:'Подъём',block:'Блок',boost:'Ускоритель',spring:'Пружина',saw:'Пила',pend:'Маятник',spike:'Шипы',honey:'Мёд',mine:'Мина',coin:'Монета +1'};
 const TRACK=['beam','long','ramp','block'],EXTRA=['spring','boost','saw','pend','spike','honey','mine','coin'],mix=a=>[...a].sort(()=>Math.random()-.5);
 let g2,S,me=0,host=true,peer,conn,view={x:0,y:0,s:1},input=[{},{}],parts=[],ev=[],ghost=null,myName='',ac,uiKey='',tick=0;
@@ -26,19 +26,19 @@ function play([k,x,y]){snd(k);const n=k=='boom'?30:k=='put'?6:14;for(let i=0;i<n
 /* состояние (считает хост) */
 function newGame(map,names){S={m:map,ph:'build',t:0,time:0,round:0,it:[],pl:names.map((p,i)=>({n:p.n,a:p.a,i,sc:0}))};newRound()}
 function newRound(){S.round++;S.pick=0;S.it.forEach(i=>i.used=0);S.pl.forEach(p=>{p.gain=[];p.dead=false;p.fin=0;spawn(p)});deal()}
-function deal(){S.ph='pick';S.pick++;S.t=30*60;S.offer=mix([...mix(TRACK).slice(0,2),...mix(EXTRA).slice(0,2)]);S.took=[null,null,null,null];S.pl.forEach(p=>{p.sel=null;p.placed=false;p.gh=null})}
+function deal(){S.ph='pick';S.pick++;S.t=30*60;S.offer=mix([...mix(TRACK).slice(0,3),...mix(EXTRA).slice(0,1)]);S.took=[null,null,null,null];S.pl.forEach(p=>{p.sel=null;p.placed=false;p.gh=null})}
 function take(i,n){const p=S.pl[i];if(S.ph!='pick'||p.sel||!S.offer[n]||S.took[n]!=null)return;S.took[n]=i;p.sel=S.offer[n];fx('put',600,300)}
 function spawn(p){const x=MAPS[S.m].start+p.i*48,y=455;p.w=[{x:x-28,y,px:x-28,py:y},{x:x+28,y,px:x+28,py:y}];p.rag=null;p.buf=0;p.dbl=0;p.wh=0;p.air=0;p.spin=0;p.dir=1;p.gr=0;p.jh=0;p.cool=0}
 function place(i,[x,y,rot,m]){const p=S.pl[i],M=MAPS[S.m];if(S.ph!='place'||p.placed||!p.sel)return;
  x=Math.max(M.start+180,Math.min(M.fin-100,x));S.it.push({t:p.sel,x,y,rot,m,o:i});p.placed=true;fx('put',x,y)}
 function poly(x,y,pts,rot,m){const a=rot*Math.PI/4,c=Math.cos(a),s=Math.sin(a);return pts.map(([u,v])=>{if(m)u=-u;return[x+u*c-v*s,y+u*s+v*c]})}
 const box=(w,h)=>[[-w,-h],[w,-h],[w,h],[-w,h]];
-function shape(i){return{beam:box(60,12),long:box(120,12),ramp:[[-60,30],[60,-30],[60,30]],spring:box(30,12),spike:box(30,10),honey:box(60,8),block:box(30,30),boost:box(60,8)}[i.t]}
+function shape(i){return{beam:box(110,12),long:box(200,12),ramp:[[-100,45],[100,-45],[100,45]],spring:box(40,12),spike:box(50,10),honey:box(90,8),block:box(40,40),boost:box(90,8)}[i.t]}
 function solids(){const a=MAPS[S.m].solid.map(([x,y,w,h])=>({p:[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]}));
  S.it.forEach(i=>{const s=shape(i);if(s)a.push({p:poly(i.x,i.y,s,i.rot,i.m),i})});return a}
 function near(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));return[a[0]+dx*t,a[1]+dy*t]}
 const hazard=(i,t)=>i.t=='saw'?[i.x,i.y,26]:i.t=='pend'?[i.x+Math.sin(Math.sin(t*2.2)*1.1)*100,i.y+Math.cos(Math.sin(t*2.2)*1.1)*100,24]:null;
-const ufoX=t=>1050+450*Math.sin(t*.45);
+const ufoX=t=>1510+900*Math.sin(t*.35);
 const head=p=>{const[a,b]=p.w,an=Math.atan2(b.y-a.y,b.x-a.x);return{an,x:(a.x+b.x)/2+Math.sin(an)*44,y:(a.y+b.y)/2-Math.cos(an)*44}};
 function die(p,by){if(p.dead||p.fin)return;p.dead=true;const h=head(p);p.rag={x:h.x,y:h.y,vx:(p.w[1].x-p.w[1].px)*4,vy:-6,a:h.an};fx('die',h.x,h.y);
  if(by!=null&&by!=p.i)S.pl[by].gain.push(['Ловушка',1])}

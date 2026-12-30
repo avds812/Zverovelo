@@ -37,3 +37,4 @@ button.main{display:block;width:100%;margin:8px 0;font-size:19px;padding:11px}
 .panel.home{inset:0;transform:none;width:100%;max-height:100%;border:0;border-radius:0;box-shadow:none;background:linear-gradient(90deg,#0000 35%,#0c060ad9 62%,#0c060af2);padding:8px max(24px,env(safe-area-inset-right)) 18px max(24px,env(safe-area-inset-left))}
 .home .hero{flex:1.25}.home .col{flex:1;max-width:340px}.home h1{font-size:38px;line-height:1}#hero{max-height:none;height:min(66vh,340px)}.home button.main{padding:9px;margin:6px 0}
 @media(orientation:portrait){.panel.home{background:#0c060ab0}#hero{height:28vh}.home .col{max-width:none}}
+#turn{display:none}@media(orientation:portrait){body.ingame #turn{display:flex;position:fixed;inset:0;z-index:20;align-items:center;justify-content:center;text-align:center;padding:30px;background:#0c060af2;color:#ffd58a;font-size:18px;line-height:1.8}}
