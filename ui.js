@@ -29,3 +29,11 @@ function ui(){document.body.classList.toggle('ingame',!!S);const p=S&&S.pl[me],k
  $('#mr').onclick=()=>{ghost.m^=1;share()};
  $('#ok').onclick=()=>host?place(me,gArr()):send({put:gArr()})}
 
+
+/* без увеличения в Safari */
+['gesturestart','gesturechange','dblclick'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+let lastTap=0;document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTap<350&&!e.target.closest('button,input'))e.preventDefault();lastTap=now},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+function fullScreen(){const d=document.documentElement;if(navigator.standalone)return snd('coin');
+ if(d.requestFullscreen)return d.requestFullscreen().then(()=>window.screen.orientation&&window.screen.orientation.lock&&window.screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{});
+ alert('На iPhone: нажми «Поделиться» внизу Safari, затем «На экран „Домой“». Запускай игру с новой иконки — она откроется на весь экран.')}

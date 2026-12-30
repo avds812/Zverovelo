@@ -38,3 +38,5 @@ button.main{display:block;width:100%;margin:8px 0;font-size:19px;padding:11px}
 .home .hero{flex:1.25}.home .col{flex:1;max-width:340px}.home h1{font-size:38px;line-height:1}#hero{max-height:none;height:min(66vh,340px)}.home button.main{padding:9px;margin:6px 0}
 @media(orientation:portrait){.panel.home{background:#0c060ab0}#hero{height:28vh}.home .col{max-width:none}}
 #turn{display:none}@media(orientation:portrait){body.ingame #turn{display:flex;position:fixed;inset:0;z-index:20;align-items:center;justify-content:center;text-align:center;padding:30px;background:#0c060af2;color:#ffd58a;font-size:18px;line-height:1.8}}
+*{touch-action:manipulation}html,body,canvas,#pad button{touch-action:none}.panel,.panel *{touch-action:pan-y}input{font-size:16px}
+@media(orientation:landscape) and (max-height:500px){.panel:not(.home){padding:8px 14px;width:min(92vw,560px)}.panel:not(.home) h1{font-size:22px}.panel:not(.home) p{margin:4px 0}.panel:not(.home) button{padding:6px 10px;margin:3px}.slot{min-height:0;padding:4px}.slot canvas{width:44px!important;height:44px!important}}
